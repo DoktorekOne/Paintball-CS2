@@ -1,134 +1,45 @@
-![Paintball CS2](paintball.png)
+# Paintball CS2 — 1.0.0-rc.2
 
-# 🎨 Paintball CS2
+Standalone Paintball game mode for Counter-Strike 2 and CounterStrikeSharp. Release candidate, not a certified stable release.
 
-**Classic Paintball. Modern Engine. New Experience.**
+## Features
 
-![Version](https://img.shields.io/badge/version-1.0.0--RC2-blue)
-![Game](https://img.shields.io/badge/Game-Counter--Strike%202-orange)
-![Language](https://img.shields.io/badge/Language-C%23-purple)
-![License](https://img.shields.io/badge/License-GPL--3.0-green)
+- MP7 marker, engine-driven projectile flight and native contact/damage handling.
+- Team or random ball colours, paint marks with bounded entity usage and round cleanup.
+- Native reload, knives, Zeus, grenades and bomb gameplay retained; normal firearm purchases restricted.
+- Workshop-based custom shot and impact sounds enabled by default; impact emitter is the original projectile after contact, not the shooter. The model is reduced only after contact. No extra addon-manager plugin is required by this project.
+- One bilingual (English/Polish) `paintball.cfg`.
 
-[🇬🇧 English](#english) | [🇵🇱 Polski](#polski)
+## Requirements and installation
 
----
+- Linux x64 CS2 dedicated server with Metamod and CounterStrikeSharp. The source targets .NET 10 and pins CounterStrikeSharp.API 1.0.381. Native ABI compatibility must be rechecked after game updates. See [ABI notes](docs/ABI.md).
+- Build on Windows with .NET 10 SDK: run `BUILD.cmd`. Alternatively run `dotnet build src/Paintball.csproj -c Release`.
+- Stop the server. Back up the previous plugin/config. Remove the old plugin directory from the active CounterStrikeSharp plugins directory (do not load both versions).
+- Copy the generated `install-1.0-rc2/game/csgo/addons/counterstrikesharp/plugins/Paintball/` directory to your server's corresponding plugins directory. On hosts whose root already contains `csgo`, omit the leading `game/`.
+- `paintball.cfg` belongs beside `Paintball.dll`. Do not execute it as a native server CFG. Restart to apply changes.
 
-## English
+## Custom audio / Workshop
 
-### 🎮 About the project
+Custom marker shot and all four impact sounds are enabled by default. The supplied configuration points to the existing [Steam Workshop audio addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3866819232). The plugin requests installation and mounts the addon with the engine; it does not require an extra addon-manager plugin. Keep the existing internal event prefix unchanged, even though the plugin itself is named Paintball.
 
-Paintball CS2 is a standalone server plugin inspired by the legendary Paintball game mode from Counter-Strike 1.6, recreated for Counter-Strike 2 using native Source 2 engine mechanics.
+Server operators do not need to create or publish their own audio addon. The Workshop item must remain accessible to their servers and clients. Fresh download and availability from an unrelated Steam account have not yet been verified for this release. Steam-managed installations may depend on hosting/library permissions. Restart for the initial mount; see `workshop/README.md` for Workshop delivery details. No VPK is bundled; Steam Workshop is the sole default source of audio assets.
 
-### 🔥 Features
+The `workshop-template/` directory is optional source material for a future replacement addon. `pb_workshop_id 0` is an explicit opt-out (custom audio off). Before public distribution, confirm rights to the recordings and select the source-code license. No license has been selected on the owner's behalf. VPK files are excluded from Git; audio delivery uses Workshop.
 
-- Native projectile physics, gravity and collisions
-- MP7 converted into a paintball marker
-- Configurable projectile speed, damage and size
-- Team-based or random paintball colors
-- Colorful paint splashes
-- Custom firing and spatial impact sounds
-- Native damage and kill registration
-- Destructible map objects
-- Manual and automatic reloading
-- Knife, Zeus, grenade and C4 support
-- Automatic paint splash cleanup
-- Automatic Steam Workshop audio integration
-- English and Polish configuration
-- No database or website required
+## Configuration and limits
 
-### 📋 Requirements
+The accepted technical values (MP7, collision radius 1.5, max 256 in-flight balls, base model diameter 16, native effect suppression, native pitch 0, automatic Workshop checks) are internal. Other gameplay settings are configurable. The 48-splash-group limit is enforced in the config (192 visual entities). Audio retention uses at most 64 existing projectile sources, 2-tick settling and 2-second retention. The old full configuration is not compatible; use the new template and transfer custom gameplay values individually.
 
-- Counter-Strike 2 dedicated server
-- MetaMod:Source
-- CounterStrikeSharp
-- .NET 10 SDK for source compilation
+## Validation
 
-### 📥 Installation
-
-1. Download the plugin from the Releases section.
-2. Extract the archive.
-3. Compile using BUILD.cmd if using the source package.
-4. Upload the plugin files to your server.
-5. Configure paintball.cfg.
-6. Restart your server.
-
-### 🔊 Steam Workshop
-
-[Paintball Audio Resources](https://steamcommunity.com/sharedfiles/filedetails/?id=3866819232)
-
-### ⚡ Performance
-
-The plugin utilizes native Source 2 mechanics wherever possible, minimizing unnecessary custom simulation.
-
-Tested on the official de_mirage map. RC2 is a pre-release.
+Source cleanup is based on a server-tested version. This release has static package/config checks only; it has not been compiled or run on CS2 in the preparation environment. A live test must verify loading, flight, impacts, positional audio, disappearing balls, reloading, map objects, round cleanup and Workshop mounting. Performance changes are conservative, not benchmarked.
 
 ---
 
-## Polski
+## Instrukcja po polsku
 
-### 🎮 O projekcie
+Wymagany serwer CS2 Linux x64 z Metamod i CounterStrikeSharp; do kompilacji .NET 10 SDK. Uruchom `BUILD.cmd`, zatrzymaj serwer, zachowaj kopię starej wersji i usuń poprzedni katalog pluginu z aktywnych pluginów CSS. Wgraj katalog `Paintball` z `install-1.0-rc2`. Nie uruchamiaj dwóch wersji jednocześnie. Plik `paintball.cfg` ma być obok DLL. Użyj nowego CFG, a własne wartości przenieś ręcznie. Restart serwera stosuje konfigurację.
 
-Paintball CS2 to samodzielny plugin serwerowy inspirowany legendarnym trybem Paintball z Counter-Strike 1.6, odtworzonym w Counter-Strike 2 przy wykorzystaniu natywnych mechanizmów silnika Source 2.
+Dźwięk markera oraz cztery warianty rozbicia są włączone domyślnie. CFG wskazuje istniejący [dodatek Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866819232). Nie trzeba tworzyć własnego dodatku ani instalować dodatkowego menedżera. Zachowaj wewnętrzny prefiks zdarzeń dla zgodności z VPK. Plugin pozostaje pod neutralną nazwą Paintball. Paczka nie zawiera VPK; pobieranie i montowanie dźwięków obsługuje Steam Workshop. `pb_workshop_id 0` wyłącza własne audio na życzenie. Szablon `workshop-template/` jest opcjonalny dla twórców alternatywnego dodatku. Przed publicznym wydaniem potwierdź widoczność dodatku dla innych kont, prawa do nagrań i licencję kodu. Nie zweryfikowano jeszcze pobrania od zera przez niezależne konto Steam.
 
-### 🔥 Funkcjonalności
-
-- Natywna fizyka lotu kulek, grawitacja i kolizje
-- MP7 w roli markera paintballowego
-- Konfigurowalna prędkość, obrażenia i rozmiar kulek
-- Drużynowe lub losowe kolory kulek
-- Kolorowe rozpryski farby
-- Dedykowane dźwięki strzałów i przestrzenne dźwięki rozbijania
-- Natywne obrażenia i naliczanie zabójstw
-- Obsługa niszczalnych obiektów mapy
-- Ręczne i automatyczne przeładowywanie
-- Obsługa noży, Zeusa, granatów oraz C4
-- Automatyczne czyszczenie rozprysków
-- Automatyczna integracja Steam Workshop
-- Dwujęzyczna konfiguracja PL/EN
-- Brak wymaganej bazy danych i strony WWW
-
-### 📋 Wymagania
-
-- Dedykowany serwer Counter-Strike 2
-- MetaMod:Source
-- CounterStrikeSharp
-- .NET 10 SDK do kompilacji źródeł
-
-### 📥 Instalacja
-
-1. Pobierz plugin z zakładki Releases.
-2. Rozpakuj archiwum.
-3. Uruchom BUILD.cmd w przypadku paczki źródłowej.
-4. Wgraj pliki pluginu na serwer.
-5. Dostosuj paintball.cfg.
-6. Zrestartuj serwer.
-
-### 🔊 Steam Workshop
-
-[Zasoby dźwiękowe Paintball](https://steamcommunity.com/sharedfiles/filedetails/?id=3866819232)
-
-### ⚡ Wydajność
-
-Plugin wykorzystuje natywne mechanizmy silnika Source 2, ograniczając zbędne symulacje wykonywane przez kod pluginu.
-
-Przetestowany na oficjalnej mapie de_mirage. RC2 jest wersją przedpremierową.
-
----
-
-## 📄 License / Licencja
-
-GNU General Public License v3.0
-
-## ❤️ Community / Społeczność
-
-Bug reports, suggestions and contributions are welcome!
-
-Zachęcam do zgłaszania błędów, sugestii i rozwijania projektu!
-
-⭐ If you like this project, leave a star!
-
-⭐ Jeżeli podoba Ci się projekt, zostaw gwiazdkę!
-
----
-
-**Created for the Counter-Strike community.**
+Wersja RC wymaga kompilacji i odbioru na serwerze; zgodność natywnych sygnatur zależy od wersji gry. Nie zmieniono algorytmu lotu, obrażeń, pozycjonowania źródła dźwięku ani ukrywania kulki po kontakcie.
